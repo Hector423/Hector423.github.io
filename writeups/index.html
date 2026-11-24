@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Writeups — Héctor Vallvé</title>
-<meta name="description" content="Writeups de máquinas de DockerLabs: reconocimiento, explotación y escalada de privilegios.">
+<meta name="description" content="Writeups de máquinas de Hack The Box y DockerLabs: reconocimiento, explotación y escalada de privilegios.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -32,93 +32,101 @@
 <main class="wrap">
 
   <div class="wlist-head">
-    <div class="eyebrow mono">dockerlabs · hackthebox · 13 máquinas</div>
+    <div class="eyebrow mono">hackthebox · dockerlabs · 13 máquinas</div>
     <h1>Writeups</h1>
-    <p>Análisis de máquinas resueltas en DockerLabs y Hack The Box: metodología de reconocimiento, explotación y escalada de privilegios. Más writeups (PNPT) se irán añadiendo aquí a medida que los complete.</p>
+    <p>Análisis de máquinas resueltas en Hack The Box y DockerLabs, agrupados por plataforma. Solo se publican máquinas retiradas, nunca activas. Más writeups (CPTS) se irán añadiendo a medida que los complete.</p>
   </div>
 
-  <div class="wlist-group">
+  <div class="filter-bar" role="group" aria-label="Filtrar writeups por técnica">
+    <button type="button" class="filter-chip active" data-filter="all">Todos</button>
+    <button type="button" class="filter-chip" data-filter="ad">Active Directory</button>
+    <button type="button" class="filter-chip" data-filter="web">Web / CMS</button>
+    <button type="button" class="filter-chip" data-filter="sqli">SQLi</button>
+    <button type="button" class="filter-chip" data-filter="bruteforce">Fuerza bruta</button>
+    <button type="button" class="filter-chip" data-filter="suid-sudo">Escalada SUID / sudo</button>
+    <button type="button" class="filter-chip" data-filter="ftp">FTP</button>
+    <button type="button" class="filter-chip" data-filter="exploit-publico">Exploit público</button>
+    <button type="button" class="filter-chip" data-filter="stego">Esteganografía / metadatos</button>
+  </div>
+
+  <div class="wlist-group" data-platform-group>
     <h2>Hack The Box</h2>
     <div class="wlist-grid">
-      <a class="card writeup-card" href="htb/forest.html">
-        <span class="tag mono">active directory · bloodhound · dcsync</span>
+      <a class="card writeup-card" href="htb/forest.html" data-tags="ad">
+        <span class="tag mono">windows · active directory</span>
         <h3>Forest</h3>
         <p>AS-REP Roasting para el acceso inicial, abuso de ACLs con BloodHound y DCSync hasta Domain Admin.</p>
       </a>
     </div>
   </div>
 
-  <div class="wlist-group">
-    <h2>Fácil</h2>
+  <div class="wlist-group" data-platform-group>
+    <h2>DockerLabs</h2>
     <div class="wlist-grid">
-      <a class="card writeup-card" href="dockerlabs/mirame.html">
-        <span class="tag mono">sqlmap · steganografía · gtfobins</span>
+      <a class="card writeup-card" href="dockerlabs/mirame.html" data-tags="sqli stego suid-sudo">
+        <span class="tag mono">fácil · sqlmap · esteganografía</span>
         <h3>Mirame</h3>
-        <p>Inyección SQL con sqlmap, esteganografía con stegseek y escalada vía GTFOBins.</p>
+        <p>Inyección SQL con sqlmap, esteganografía con stegseek y escalada de privilegios vía GTFOBins.</p>
       </a>
-      <a class="card writeup-card" href="dockerlabs/psycho.html">
-        <span class="tag mono">dockerlabs</span>
-        <h3>Psycho</h3>
-        <p>Reconocimiento con nmap, enumeración web con gobuster y explotación hasta escalada de privilegios.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/walkingcms.html">
-        <span class="tag mono">cms · explotación web</span>
+      <a class="card writeup-card" href="dockerlabs/walkingcms.html" data-tags="web bruteforce suid-sudo">
+        <span class="tag mono">fácil · wordpress · wpscan</span>
         <h3>WalkingCMS</h3>
-        <p>Identificación y explotación de un CMS vulnerable, con escalada de privilegios posterior.</p>
+        <p>Enumeración y fuerza bruta con wpscan sobre WordPress, RCE subiendo una reverse shell vía el editor de temas, y escalada con el binario SUID env.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/psycho.html" data-tags="web bruteforce">
+        <span class="tag mono">fácil · lfi · wfuzz</span>
+        <h3>Psycho</h3>
+        <p>Fuzzing con wfuzz para descubrir un parámetro oculto, explotación de un LFI con path traversal para leer /etc/passwd y fuerza bruta sobre los usuarios encontrados.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/injection.html" data-tags="sqli suid-sudo">
+        <span class="tag mono">muy fácil · sql injection</span>
+        <h3>Injection</h3>
+        <p>Bypass de login con inyección SQL manual y escalada de privilegios abusando del binario SUID env.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/obsession.html" data-tags="ftp web bruteforce suid-sudo">
+        <span class="tag mono">muy fácil · ftp anónimo</span>
+        <h3>Obsession</h3>
+        <p>Login anónimo en FTP para filtrar usuarios, gobuster para rutas ocultas, fuerza bruta SSH y escalada abusando de un permiso sudo sobre vim.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/trust.html" data-tags="web bruteforce suid-sudo">
+        <span class="tag mono">muy fácil · gobuster</span>
+        <h3>Trust</h3>
+        <p>Enumeración web con gobuster, fuerza bruta SSH con hydra y escalada abusando de un permiso sudo sobre vim.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/hedgehog.html" data-tags="bruteforce suid-sudo">
+        <span class="tag mono">muy fácil · hydra</span>
+        <h3>Hedgehog</h3>
+        <p>Fuerza bruta SSH con hydra a partir de una pista en la web, y escalada con un permiso sudo sin contraseña.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/vacaciones.html" data-tags="bruteforce suid-sudo">
+        <span class="tag mono">muy fácil · reutilización de credenciales</span>
+        <h3>Vacaciones</h3>
+        <p>Fuerza bruta SSH con hydra, reutilización de credenciales encontradas en /var/mail y escalada vía GTFOBins abusando de un permiso sudo sobre ruby.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/borazuwarahctf.html" data-tags="stego bruteforce suid-sudo">
+        <span class="tag mono">muy fácil · metadatos exif</span>
+        <h3>Borazuwarahctf</h3>
+        <p>Extracción de un usuario oculto en los metadatos de una imagen con exiftool, fuerza bruta con hydra y rockyou, y escalada directa vía sudo su.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/tproot.html" data-tags="ftp exploit-publico">
+        <span class="tag mono">muy fácil · vsftpd</span>
+        <h3>Tproot</h3>
+        <p>Identificación de la versión de vsftpd en servicio y explotación directa con un exploit público desde Metasploit.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/firsthacking.html" data-tags="ftp exploit-publico">
+        <span class="tag mono">muy fácil · metasploit</span>
+        <h3>FirstHacking</h3>
+        <p>Primera máquina de la serie: identificación de un servicio FTP vulnerable y explotación con un exploit público de Metasploit.</p>
+      </a>
+      <a class="card writeup-card" href="dockerlabs/breakmyssh.html" data-tags="bruteforce">
+        <span class="tag mono">muy fácil · ssh</span>
+        <h3>BreakMySSH</h3>
+        <p>Fuerza bruta directa sobre el servicio SSH hasta obtener acceso como root.</p>
       </a>
     </div>
   </div>
 
-  <div class="wlist-group">
-    <h2>Muy fácil</h2>
-    <div class="wlist-grid">
-      <a class="card writeup-card" href="dockerlabs/trust.html">
-        <span class="tag mono">gobuster · fuerza bruta ssh</span>
-        <h3>Trust</h3>
-        <p>Enumeración web con gobuster, fuerza bruta SSH y escalada abusando de vim con sudo.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/hedgehog.html">
-        <span class="tag mono">hydra · sudo</span>
-        <h3>Hedgehog</h3>
-        <p>Fuerza bruta SSH con hydra a partir de una pista en la web, y escalada con sudo sin contraseña.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/obsession.html">
-        <span class="tag mono">dockerlabs</span>
-        <h3>Obsession</h3>
-        <p>Reconocimiento, explotación y escalada de privilegios paso a paso.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/vacaciones.html">
-        <span class="tag mono">dockerlabs</span>
-        <h3>Vacaciones</h3>
-        <p>Reconocimiento, explotación y escalada de privilegios paso a paso.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/injection.html">
-        <span class="tag mono">inyección</span>
-        <h3>Injection</h3>
-        <p>Explotación de una vulnerabilidad de inyección y escalada posterior.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/borazuwarahctf.html">
-        <span class="tag mono">ctf</span>
-        <h3>Borazuwarahctf</h3>
-        <p>Resolución completa del reto, de reconocimiento a escalada de privilegios.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/tproot.html">
-        <span class="tag mono">dockerlabs</span>
-        <h3>Tproot</h3>
-        <p>Reconocimiento, explotación y escalada de privilegios paso a paso.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/firsthacking.html">
-        <span class="tag mono">iniciación</span>
-        <h3>FirstHacking</h3>
-        <p>Primera máquina de la serie: fundamentos de reconocimiento y explotación.</p>
-      </a>
-      <a class="card writeup-card" href="dockerlabs/breakmyssh.html">
-        <span class="tag mono">ssh</span>
-        <h3>BreakMySSH</h3>
-        <p>Ataque enfocado en el servicio SSH de la máquina.</p>
-      </a>
-    </div>
-  </div>
+  <p class="filter-empty" hidden>No hay writeups con esta técnica todavía.</p>
 
 </main>
 
@@ -136,6 +144,41 @@
     <div class="copyright mono">© 2026 Héctor Vallvé</div>
   </div>
 </footer>
+
+<script>
+(function () {
+  var chips = document.querySelectorAll('.filter-chip');
+  var cards = document.querySelectorAll('.writeup-card');
+  var groups = document.querySelectorAll('[data-platform-group]');
+  var emptyMsg = document.querySelector('.filter-empty');
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      chips.forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      var filter = chip.dataset.filter;
+      var anyVisible = false;
+
+      cards.forEach(function (card) {
+        var tags = (card.dataset.tags || '').split(' ');
+        var show = filter === 'all' || tags.indexOf(filter) !== -1;
+        card.style.display = show ? '' : 'none';
+        if (show) anyVisible = true;
+      });
+
+      groups.forEach(function (group) {
+        var visibleInGroup = Array.prototype.some.call(
+          group.querySelectorAll('.writeup-card'),
+          function (card) { return card.style.display !== 'none'; }
+        );
+        group.style.display = visibleInGroup ? '' : 'none';
+      });
+
+      emptyMsg.hidden = anyVisible;
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

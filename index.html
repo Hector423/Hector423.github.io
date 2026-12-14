@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Héctor Vallvé — Pentester</title>
+<title>Héctor Vallvé — Pentester Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -32,10 +32,10 @@
   <section class="hero" id="top">
     <div class="eyebrow mono">
       <img class="cert-badge" src="assets/img/ejpt-badge.png" alt="Insignia eJPT — eLearnSecurity Junior Penetration Tester" width="43" height="56">
-      <span>eJPT certified</span>
+      <span>eJPT certified · PNPT en preparación</span>
     </div>
     <h1>Héctor Vallvé</h1>
-    <p class="role">Técnico en <strong>ASIR y DAM</strong> reconvertido a <strong>pentesting</strong>. Construyendo hacia red team a través de HTB, un homelab propio y la certificación CPTS.</p>
+    <p class="role">Administrador de sistemas (<strong>ASIX y DAM</strong>) especializado en <strong>pentesting</strong>: Active Directory, web/API y scripting. eJPT completado y PNPT en preparación, construyendo hacia red team con laboratorio propio e informes formales.</p>
     <div class="hero-links">
       <a class="primary" href="mailto:hectorvallveg@gmail.com">Escribirme</a>
       <a href="https://github.com/Hector423" target="_blank" rel="noopener">GitHub</a>
@@ -49,8 +49,8 @@
       <span class="idx mono">01</span>
       <h2>Sobre mí</h2>
     </div>
-    <p>Vengo de una base técnica en <strong>ASIR y DAM</strong>, que me dio los fundamentos de sistemas, redes y desarrollo antes de especializarme en seguridad ofensiva. Ya tengo el <strong>eJPT</strong> y estoy orientando mi formación hacia pentesting y red team.</p>
-    <p>Actualmente combino máquinas y Pro Labs de <strong>Hack The Box</strong> con la preparación de la certificación <strong>CPTS</strong>, y mantengo un <strong>homelab propio</strong> para desplegar entornos deliberadamente inseguros de forma aislada y controlada — desde labs de <strong>PortSwigger</strong> hasta máquinas vulnerables propias — sin depender de la infraestructura de terceros.</p>
+    <p>Vengo de una base técnica en <strong>ASIX y DAM</strong> y experiencia profesional en sistemas, QA y soporte, que me dio los fundamentos de Windows/Linux, redes y desarrollo antes de especializarme en seguridad ofensiva. Ya tengo el <strong>eJPT</strong> y estoy preparando el <strong>PNPT</strong>.</p>
+    <p>Documento cada ejercicio importante como <strong>informe formal</strong>, con cadena de ataque, mapeo MITRE ATT&amp;CK y mitigaciones. Mantengo un <strong>laboratorio Active Directory y un homelab propios</strong> para practicar en entornos controlados, y combino máquinas de <strong>Hack The Box</strong> con labs web de <strong>PortSwigger</strong>.</p>
   </section>
 
   <section id="certificaciones">
@@ -68,11 +68,11 @@
         </div>
       </div>
       <div class="tl-item">
-        <div class="tl-status">objetivo</div>
+        <div class="tl-status">en curso</div>
         <div class="tl-line"><div class="node"></div></div>
         <div class="tl-body">
-          <h3>CPTS — Certified Penetration Testing Specialist (HTB)</h3>
-          <p>Siguiente paso tras el eJPT dentro de la ruta de certificación elegida, orientado a pentesting profesional.</p>
+          <h3>PNPT — Practical Network Penetration Tester (TCM Security)</h3>
+          <p>En preparación activa: pentest externo e interno completo, Active Directory, pivoting, informe profesional y presentación de resultados.</p>
         </div>
       </div>
     </div>
@@ -84,6 +84,24 @@
       <h2>Proyectos</h2>
     </div>
     <div class="projects">
+      <div class="card wide">
+        <span class="tag">active directory · bloodhound · mitre att&amp;ck · informe formal</span>
+        <h3>HTB Forest — compromiso completo de Active Directory</h3>
+        <p>Informe formal de una cadena AD completa: sesión nula y enumeración RPC, AS-REP Roasting, análisis con BloodHound, abuso de ACL hasta DCSync y Pass-the-Hash, con mapeo MITRE ATT&amp;CK y mitigaciones por hallazgo.</p>
+        <div class="card-links">
+          <a href="writeups/htb/forest.html">Leer el informe ↗</a>
+        </div>
+      </div>
+      <div class="card">
+        <span class="tag">python · concurrencia · json · tests</span>
+        <h3>portScanner</h3>
+        <p>Herramienta propia en Python: escáner TCP con concurrencia por hilos, banner grabbing, salida JSON y tests automatizados.</p>
+      </div>
+      <div class="card">
+        <span class="tag">qemu/kvm · responder · smb relay · kerberoasting</span>
+        <h3>Laboratorio Active Directory propio</h3>
+        <p>Dominio AD desplegado con QEMU/KVM para practicar LLMNR/NBT-NS poisoning, SMB relay, Pass-the-Hash y Kerberoasting en un entorno controlado.</p>
+      </div>
       <div class="card">
         <span class="tag">raspberry pi · scraping · cron</span>
         <h3>Cert Tracker</h3>
@@ -97,7 +115,7 @@
       <div class="card wide">
         <span class="tag">hack the box</span>
         <h3>Perfil en Hack The Box</h3>
-        <p>Máquinas y Pro Labs resueltos como parte de la preparación para el CPTS. El detalle de progreso y rango está en el perfil enlazado.</p>
+        <p>Máquinas resueltas como parte de la preparación del PNPT y de la práctica continua de pentesting. El detalle de progreso y rango está en el perfil enlazado.</p>
         <div class="card-links">
           <a href="https://app.hackthebox.com/users/1756507" target="_blank" rel="noopener">Ver perfil de HTB ↗</a>
         </div>
@@ -112,25 +130,20 @@
       <a class="section-link mono" href="writeups/index.html">ver todos ↗</a>
     </div>
     <div class="projects">
+      <a class="card writeup-card wide" href="writeups/htb/forest.html">
+        <span class="tag">informe formal · active directory · dcsync · mitre att&amp;ck</span>
+        <h3>Forest — compromiso completo de Active Directory</h3>
+        <p>Mi pieza principal: cadena AD completa documentada como informe profesional, con impacto, mapeo MITRE ATT&amp;CK y mitigaciones.</p>
+      </a>
       <a class="card writeup-card" href="writeups/dockerlabs/mirame.html">
-        <span class="tag">fácil · sqlmap · steganografía</span>
+        <span class="tag">diario de aprendizaje · sqlmap · esteganografía</span>
         <h3>Mirame</h3>
         <p>Inyección SQL con sqlmap, esteganografía con stegseek y escalada vía GTFOBins.</p>
       </a>
-      <a class="card writeup-card" href="writeups/dockerlabs/trust.html">
-        <span class="tag">muy fácil · gobuster · sudo</span>
-        <h3>Trust</h3>
-        <p>Enumeración web, fuerza bruta SSH y escalada abusando de vim con sudo.</p>
-      </a>
-      <a class="card writeup-card" href="writeups/dockerlabs/hedgehog.html">
-        <span class="tag">muy fácil · hydra · sudo</span>
-        <h3>Hedgehog</h3>
-        <p>Fuerza bruta SSH con hydra a partir de una pista en la web, escalada sin contraseña.</p>
-      </a>
-      <a class="card writeup-card wide" href="writeups/index.html">
-        <span class="tag">+9 writeups más</span>
-        <h3>Ver todos los writeups de DockerLabs</h3>
-        <p>Psycho, WalkingCMS, Obsession, Vacaciones, Injection, Borazuwarahctf, Tproot, FirstHacking y BreakMySSH.</p>
+      <a class="card writeup-card" href="writeups/index.html">
+        <span class="tag">diario de aprendizaje · dockerlabs</span>
+        <h3>Ver todos los writeups</h3>
+        <p>Máquinas de DockerLabs y Hack The Box documentadas como diario de práctica.</p>
       </a>
     </div>
   </section>
@@ -141,7 +154,7 @@
       <h2>Hablemos</h2>
     </div>
     <div class="foot-row">
-      <p>Disponible para oportunidades en pentesting y seguridad ofensiva.<br>hectorvallveg@gmail.com</p>
+      <p>Disponible para oportunidades como pentester junior y en seguridad ofensiva.<br>hectorvallveg@gmail.com</p>
       <div class="foot-links">
         <a href="mailto:hectorvallveg@gmail.com">Email</a>
         <a href="https://github.com/Hector423" target="_blank" rel="noopener">GitHub</a>

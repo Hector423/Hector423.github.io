@@ -190,3 +190,24 @@
   color: var(--text);
   font-size: 14.5px;
 }
+
+/* ---- article lists & subheadings (consistency fix) ---- */
+.writeup-body h3 {
+  font-size: 16.5px;
+  margin-top: 28px;
+  margin-bottom: 10px;
+}
+.writeup-body ul, .writeup-body ol {
+  color: var(--text-muted);
+  font-size: 15.5px;
+  margin: 0 0 16px;
+  padding-left: 22px;
+  max-width: 72ch;
+}
+.writeup-body li { margin-bottom: 8px; }
+.writeup-body li:last-child { margin-bottom: 0; }
+.writeup-body figure.shot figcaption {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 8px;
+}

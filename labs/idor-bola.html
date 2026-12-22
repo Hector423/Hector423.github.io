@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDOR/BOLA — Laboratorio web propio | Héctor Vallvé</title>
+<meta name="description" content="Análisis de un IDOR/BOLA (OWASP API1:2023) en un laboratorio web propio con Burp Suite: lectura de facturas ajenas sin control de propiedad, impacto y mitigación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/writeup.css">
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-id" href="../index.html" style="text-decoration:none;">
+      <span class="dot"></span>
+      <span class="name">Héctor Vallvé</span>
+    </a>
+    <nav class="links">
+      <a href="../index.html#sobre-mi">Sobre mí</a>
+      <a href="../index.html#certificaciones">Certificaciones</a>
+      <a href="../index.html#proyectos">Proyectos</a>
+      <a href="../writeups/index.html">Writeups</a>
+      <a href="index.html">Labs</a>
+      <a href="../index.html#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap writeup-main">
+  <a class="back-link mono" href="index.html">&larr; Todos los labs</a>
+
+  <div class="writeup-head">
+    <span class="tag mono">web/api · burp suite · owasp api1:2023 bola</span>
+    <h1>IDOR/BOLA en un laboratorio web propio</h1>
+  </div>
+
+  <article class="writeup-body">
+
+<h2>Resumen</h2>
+<p>En un laboratorio web propio y aislado, un usuario autenticado de bajo privilegio pudo leer facturas pertenecientes a otros usuarios cambiando únicamente el identificador del objeto en la petición. El servidor autenticaba la sesión, pero no comprobaba que el objeto solicitado perteneciera al usuario que lo pedía. Es un caso clásico de <strong>IDOR (Insecure Direct Object Reference)</strong>, clasificado como <strong>BOLA (Broken Object Level Authorization), OWASP API Security Top 10 API1:2023</strong>, y dentro de <strong>A01:2021 Broken Access Control</strong> en el OWASP Top 10 web.</p>
+
+<h2>Alcance y entorno</h2>
+<ul>
+<li>Laboratorio propio (<code class="mono">idor-lab</code>) en Docker, en red local aislada. No es un sistema de un cliente.</li>
+<li>Aplicación con usuarios de prueba y cinco niveles de autorización rota; este informe documenta el nivel 1.</li>
+<li>Herramientas: Burp Suite (Proxy, historial HTTP y Repeater) y navegador configurado con proxy.</li>
+<li>Usuario de prueba: <code class="mono">alice</code> (<code class="mono">owner_id: 1</code> en sus propios objetos).</li>
+</ul>
+
+<h2>Metodología</h2>
+<ol>
+<li>Inicio de sesión como <code class="mono">alice</code> con el tráfico pasando por el proxy de Burp.</li>
+<li>Observación de la petición que recupera la factura propia: <code class="mono">GET /level1/invoice/1</code>.</li>
+<li>Hipótesis: si el servidor solo valida la sesión y no la propiedad del objeto, cambiar el identificador devolverá facturas ajenas.</li>
+<li>Prueba manual cambiando solo el <code class="mono">id</code> de la ruta, sin tocar la cookie de sesión, y revisión en el historial de Burp de las peticiones resultantes.</li>
+<li>Confirmación en Repeater: reenvío de la petición cambiando únicamente el identificador y comprobación de que la respuesta contiene datos de otro usuario.</li>
+</ol>
+
+<h2>Hallazgo — Lectura de facturas ajenas sin control de propiedad</h2>
+<h3>Descripción</h3>
+<p>La ruta <code class="mono">GET /level1/invoice/&lt;id&gt;</code> devuelve la factura indicada por <code class="mono">&lt;id&gt;</code> a cualquier usuario autenticado, sin verificar que el <code class="mono">owner_id</code> de la factura coincida con el usuario de la sesión.</p>
+<h3>Prueba</h3>
+<p>Petición legítima (factura propia):</p>
+<pre class="code-block mono"><code>GET /level1/invoice/1 HTTP/1.1
+Cookie: session=[redactada]</code></pre>
+<p>Respuesta: factura con <code class="mono">"owner_id": 1</code>, el propio usuario.</p>
+<p>Petición manipulada (solo cambia el identificador):</p>
+<pre class="code-block mono"><code>GET /level1/invoice/4 HTTP/1.1
+Cookie: session=[redactada]</code></pre>
+<p>Respuesta: factura con <code class="mono">"owner_id": 4</code>, perteneciente a otro usuario, devuelta sin error de autorización. Probando identificadores secuenciales se alcanzan también los objetos del resto de usuarios del laboratorio.</p>
+<h3>Impacto</h3>
+<p>Cualquier usuario autenticado puede leer las facturas de todos los demás usuarios enumerando identificadores secuenciales, sin necesidad de privilegios adicionales ni de conocer credenciales ajenas. En una aplicación real, esto expone datos personales y de facturación de toda la base de clientes con una sola cuenta válida.</p>
+<h3>Severidad</h3>
+<p>Alta en este contexto: explotabilidad trivial (un parámetro), privilegios necesarios mínimos (una cuenta cualquiera) y alcance completo sobre los objetos del mismo tipo. La autenticación funciona; lo que falta es la autorización a nivel de objeto.</p>
+
+<h2>Causa raíz</h2>
+<p>El servidor resuelve el objeto por su identificador y lo devuelve confiando en que el cliente solo pedirá los suyos. Falta la comprobación de propiedad en el servidor en cada petición: que el <code class="mono">owner_id</code> del objeto coincida con el usuario autenticado (o que exista un permiso explícito sobre ese objeto).</p>
+
+<h2>Mitigación</h2>
+<ul>
+<li>Comprobar la propiedad del objeto en el servidor en <strong>cada</strong> petición, no solo al listar: si <code class="mono">objeto.owner_id != usuario_sesion.id</code>, responder <code class="mono">403</code> o <code class="mono">404</code>.</li>
+<li>Aplicar la misma regla a todas las operaciones sobre el objeto (lectura, modificación, borrado), no solo a la ruta probada.</li>
+<li>Como defensa en profundidad, no como arreglo: identificadores no predecibles (UUID) dificultan la enumeración, pero no sustituyen el control de autorización.</li>
+<li>Tests de regresión con dos usuarios: el usuario A no debe poder acceder a ningún objeto del usuario B por ninguna ruta.</li>
+</ul>
+
+<h2>Qué aprendí</h2>
+<p>El servidor comprobaba únicamente el ID que llegaba por la URL, sin validar si ese usuario tenía permiso para acceder a ese objeto. Lo que más me sorprendió fue lo fácil que fue detectar el IDOR: simplemente cambiando el ID en la URL fue suficiente para comprometer la web. A partir de ahora, lo primero que revisaré serán los campos donde haya IDs que me permitan manipularlos, tanto en la propia página como usando Burp Suite.</p>
+
+  </article>
+</main>
+
+</body>
+</html>

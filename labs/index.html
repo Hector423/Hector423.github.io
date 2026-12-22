@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labs — Héctor Vallvé</title>
+<meta name="description" content="Laboratorios propios de vulnerabilidades web/API: IDOR/BOLA con Burp Suite, impacto, causa raíz y mitigación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/writeup.css">
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-id" href="../index.html" style="text-decoration:none;">
+      <span class="dot"></span>
+      <span class="name">Héctor Vallvé</span>
+    </a>
+    <nav class="links">
+      <a href="../index.html#sobre-mi">Sobre mí</a>
+      <a href="../index.html#certificaciones">Certificaciones</a>
+      <a href="../index.html#proyectos">Proyectos</a>
+      <a href="../writeups/index.html">Writeups</a>
+      <a href="index.html">Labs</a>
+      <a href="../index.html#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="wlist-head">
+    <div class="eyebrow mono">laboratorios propios · web/api · burp suite</div>
+    <h1>Labs</h1>
+    <p>Vulnerabilidades probadas en laboratorios propios y aislados, documentadas como informe: cómo se explota, qué impacto tiene, cuál es la causa raíz y cómo se remedia. Distinto de los writeups, que son máquinas de plataformas externas.</p>
+  </div>
+
+  <div class="wlist-group" data-platform-group>
+    <h2>Web / API</h2>
+    <div class="wlist-grid">
+      <a class="card writeup-card" href="idor-bola.html" data-tags="web">
+        <span class="tag mono">web/api · burp suite · owasp api1:2023</span>
+        <h3>IDOR/BOLA</h3>
+        <p>Facturas ajenas accesibles cambiando el ID del objeto: sin control de propiedad en el servidor. Impacto, causa raíz y mitigación.</p>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>

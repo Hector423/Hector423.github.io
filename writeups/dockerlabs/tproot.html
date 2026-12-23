@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tproot — Writeup | Héctor Vallvé</title>
-<meta name="description" content="Writeup de la máquina Tproot (DockerLabs): reconocimiento, explotación y escalada de privilegios.">
+<meta name="description" content="Writeup de Tproot (DockerLabs): versión vulnerable de vsftpd explotada con un exploit público de Metasploit hasta root.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -24,6 +24,7 @@
       <a href="../../index.html#certificaciones">Certificaciones</a>
       <a href="../../index.html#proyectos">Proyectos</a>
       <a href="../index.html">Writeups</a>
+      <a href="../../labs/index.html">Labs</a>
       <a href="../../index.html#contacto">Contacto</a>
     </nav>
   </div>
@@ -38,7 +39,18 @@
   </div>
 
   <article class="writeup-body">
-<h2>Reconnaissance</h2>
+<h2>Resumen</h2>
+<p>Máquina muy fácil de DockerLabs. La enumeración web con gobuster no da resultados, así que el camino es revisar las versiones de los servicios: de Apache no aparece nada, pero la versión de <strong>vsftpd</strong> tiene un exploit público en <strong>Metasploit</strong> que, al ejecutarlo, entrega directamente acceso como <strong>root</strong>.</p>
+<div class="callout"><div class="callout-title mono">Cadena de ataque</div><div class="callout-body"><ol>
+<li>Escaneo inicial de servicios.</li>
+<li>Enumeración web con gobuster sin resultados.</li>
+<li>Búsqueda en msfconsole de exploits y escáneres para los servicios detectados.</li>
+<li>Sin resultados para Apache; exploit disponible para la versión de vsftpd.</li>
+<li>Ejecución del exploit y acceso como root; mejora de la shell para finalizar.</li>
+</ol></div></div>
+<h2>1. Alcance y entorno</h2>
+<p>Máquina de <strong>DockerLabs</strong> resuelta en laboratorio propio y aislado. Este informe documenta el camino completo hasta root tal como se ejecutó, con las capturas originales de cada paso.</p>
+<h2>2. Reconocimiento</h2>
 <p>Realizo un primer escaneo para poder ver que servicios hay activos en la máquina.</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/8216a4f8-10ae-43a4-b846-777b8831ada5" alt="Captura del paso" loading="lazy"></figure>
 <p>Hago un escaneo de la página con gobuster, no encuentro nada.</p>
@@ -50,7 +62,7 @@
 <p>Ahora voy a buscar exploits que me puedan servir por la versión de los servicios.</p>
 <p>De apache no encuentro nada pero de vsftpd si.</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/4d065d60-2a85-4478-8e95-94d56b45caa9" alt="Captura del paso" loading="lazy"></figure>
-<h2>Explotación y escalada de privilegios</h2>
+<h2>3. Explotación y escalada de privilegios</h2>
 <p>Hay un exploit para la versión que se esta ejecutando.</p>
 <p>Lo uso y miro lo que pide para poder ejecutarlo.</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/d31376a8-e569-4fd0-8cd5-a84c3be73fa1" alt="Captura del paso" loading="lazy"></figure>
@@ -58,6 +70,14 @@
 <figure class="shot"><img src="https://github.com/user-attachments/assets/6fe55bb9-0476-4ded-9d46-88ee564ebe26" alt="Captura del paso" loading="lazy"></figure>
 <p>Ahora puedo tratar de mejorar la shell para finalizar.</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/ac8cca6e-7e79-45be-b255-8f0bb183baae" alt="Captura del paso" loading="lazy"></figure>
+<h2>4. Hallazgos</h2>
+<h3>Hallazgo 1: vsftpd vulnerable con exploit público</h3>
+<p>La versión del servidor FTP tiene un exploit conocido en Metasploit que da root directamente.</p>
+<p><strong>Impacto:</strong> Ejecución remota de código con privilegios máximos sin credenciales.</p>
+<p><strong>Causa raíz:</strong> Software desactualizado expuesto a la red.</p>
+<p><strong>Mitigación:</strong> Actualizar el servicio, sustituir FTP por SFTP/FTPS y minimizar la superficie expuesta.</p>
+<h2>5. Qué aprendí</h2>
+<p>Que cuando la enumeración web no da nada, hay que volver a las versiones de los servicios: un banner con versión puede ser el acceso completo si esa versión tiene exploit público.</p>
   </article>
 
   <a class="back-link mono" href="../index.html">&larr; Todos los writeups</a>

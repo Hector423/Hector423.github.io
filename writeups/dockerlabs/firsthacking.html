@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FirstHacking — Writeup | Héctor Vallvé</title>
-<meta name="description" content="Writeup de la máquina FirstHacking (DockerLabs): reconocimiento, explotación y escalada de privilegios.">
+<meta name="description" content="Writeup de FirstHacking (DockerLabs): servicio FTP vulnerable explotado con un exploit público de Metasploit hasta obtener shell como root.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -24,6 +24,7 @@
       <a href="../../index.html#certificaciones">Certificaciones</a>
       <a href="../../index.html#proyectos">Proyectos</a>
       <a href="../index.html">Writeups</a>
+      <a href="../../labs/index.html">Labs</a>
       <a href="../../index.html#contacto">Contacto</a>
     </nav>
   </div>
@@ -38,15 +39,26 @@
   </div>
 
   <article class="writeup-body">
-<h2>Reconnaissance</h2>
+<h2>Resumen</h2>
+<p>Primera máquina de la serie DockerLabs. El escaneo muestra un único servicio FTP; el acceso anónimo no funciona, así que el camino es buscar en <strong>Metasploit</strong> un exploit público para la versión del servicio. Configurando solo la IP y el puerto, el exploit entrega directamente una shell como <strong>root</strong>.</p>
+<div class="callout"><div class="callout-title mono">Cadena de ataque</div><div class="callout-body"><ol>
+<li>Escaneo nmap: servicio FTP.</li>
+<li>Escaneo más profundo para obtener la versión del servicio.</li>
+<li>Intento de acceso FTP anónimo, sin éxito.</li>
+<li>Búsqueda en Metasploit de un exploit para esa versión de FTP.</li>
+<li>Ejecución del exploit (IP y puerto) y shell como root.</li>
+</ol></div></div>
+<h2>1. Alcance y entorno</h2>
+<p>Máquina de <strong>DockerLabs</strong> resuelta en laboratorio propio y aislado. Este informe documenta el camino completo hasta root tal como se ejecutó, con las capturas originales de cada paso.</p>
+<h2>2. Reconocimiento</h2>
 <p>Hago un primer escaneo simple con nmap</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/93e5a13d-e07d-42a1-a8ae-618bd9895797" alt="Captura del paso" loading="lazy"></figure>
 <p>Puedo ver que hay un servicio ftp, voy a hacer un escaneo más profundo para obtener más información</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/7b0262a0-d024-40ba-acab-603841611143" alt="Captura del paso" loading="lazy"></figure>
 <p>Como veo que no hay más servicios que el de ftp, intento hacer una conexion usando el usuario anonimo de ftp para ver si hay suerte</p>
-<h2>Explotación y escalada</h2>
+<h2>3. Explotación y escalada</h2>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/d8e1520e-26c4-4118-b1b1-bfa28c1ca4f0" alt="Captura del paso" loading="lazy"></figure>
-<p>No se puede iniciar session con el usuario anónimo, así que busco otra forma.</p>
+<p>No se puede iniciar sesión con el usuario anónimo, así que busco otra forma.</p>
 <p>Abro la consola de metasploitable para buscar si la versión del servicio ftp tiene alguna vulnerabilidad reconocida.</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/acabe9de-021f-4388-8fad-b46d86461d62" alt="Captura del paso" loading="lazy"></figure>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/8a5489bb-b5df-46fb-970f-82d866cc08c8" alt="Captura del paso" loading="lazy"></figure>
@@ -54,6 +66,14 @@
 <figure class="shot"><img src="https://github.com/user-attachments/assets/784dd65a-d003-4f32-8c78-6b9e7c4ed88d" alt="Captura del paso" loading="lazy"></figure>
 <p>Ejecuto el exploit y me da acceso a una shell con root</p>
 <figure class="shot"><img src="https://github.com/user-attachments/assets/d0f12aae-db39-4710-9ace-524b72fe0575" alt="Captura del paso" loading="lazy"></figure>
+<h2>4. Hallazgos</h2>
+<h3>Hallazgo 1: Servicio FTP con vulnerabilidad conocida sin parchear</h3>
+<p>La versión del servidor FTP tiene un exploit público en Metasploit que da acceso directo como root.</p>
+<p><strong>Impacto:</strong> Ejecución remota de código con privilegios máximos sin credenciales.</p>
+<p><strong>Causa raíz:</strong> Software desactualizado expuesto a la red.</p>
+<p><strong>Mitigación:</strong> Mantener los servicios actualizados, retirar FTP en favor de SFTP/FTPS y segmentar la exposición de servicios heredados.</p>
+<h2>5. Qué aprendí</h2>
+<p>Que identificar la versión exacta de un servicio es tan importante como saber que existe: con la versión, buscar un exploit público es un paso natural cuando el acceso anónimo y las credenciales no dan resultado.</p>
   </article>
 
   <a class="back-link mono" href="../index.html">&larr; Todos los writeups</a>

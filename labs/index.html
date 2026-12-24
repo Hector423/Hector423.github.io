@@ -5,35 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Labs — Héctor Vallvé</title>
 <meta name="description" content="Laboratorios propios de vulnerabilidades web/API: IDOR/BOLA con Burp Suite, impacto, causa raíz y mitigación.">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Oswald:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="../assets/css/writeup.css">
+<script src="../assets/js/theme.js" defer></script>
 </head>
 <body>
-
-<header class="site-nav">
-  <div class="nav-inner">
-    <a class="nav-id" href="../index.html" style="text-decoration:none;">
-      <span class="dot"></span>
-      <span class="name">Héctor Vallvé</span>
-    </a>
-    <nav class="links">
-      <a href="../index.html#sobre-mi">Sobre mí</a>
-      <a href="../index.html#certificaciones">Certificaciones</a>
-      <a href="../index.html#proyectos">Proyectos</a>
-      <a href="../writeups/index.html">Writeups</a>
-      <a href="index.html">Labs</a>
-      <a href="../index.html#contacto">Contacto</a>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="site-nav"><div class="nav-inner">
+<a class="nav-id" href="../index.html">Héctor Vallvé</a>
+<nav class="links" aria-label="Secciones">
+<a href="../writeups/index.html">Writeups</a><a href="../labs/index.html">Labs</a><a href="../index.html#proyectos">Proyectos</a><a href="../index.html#certificaciones">Certificaciones</a><a href="../index.html#sobre-mi">Sobre mí</a><a href="../index.html#contacto">Contacto</a>
+</nav></div></header>
+<main class="wrap" id="contenido">
 
   <div class="wlist-head">
-    <div class="eyebrow mono">laboratorios propios · web/api · burp suite</div>
     <h1>Labs</h1>
     <p>Vulnerabilidades probadas en laboratorios propios y aislados, documentadas como informe: cómo se explota, qué impacto tiene, cuál es la causa raíz y cómo se remedia. Distinto de los writeups, que son máquinas de plataformas externas.</p>
   </div>

@@ -3,188 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Héctor Vallvé — Pentester Junior</title>
+<title>Héctor Vallvé — Pentester junior</title>
+<meta name="description" content="Portfolio de Héctor Vallvé, pentester junior: informes de Active Directory, labs web y proyectos.">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Oswald:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/theme.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="site-nav"><div class="nav-inner">
+<a class="nav-id" href="index.html">Héctor Vallvé</a>
+<nav class="links" aria-label="Secciones">
+<a href="writeups/index.html">Writeups</a><a href="labs/index.html">Labs</a><a href="index.html#proyectos">Proyectos</a><a href="index.html#certificaciones">Certificaciones</a><a href="index.html#sobre-mi">Sobre mí</a><a href="index.html#contacto">Contacto</a>
+</nav></div></header>
+<main class="wrap" id="contenido">
+<section class="hero" id="top">
+<h1>Héctor Vallvé</h1>
+<p class="role">Administrador de sistemas (<strong>ASIX y DAM</strong>) especializado en <strong>pentesting</strong>: Active Directory, web/API y scripting. <strong>eJPT completado</strong> y PNPT en preparación, construyendo hacia red team con laboratorio propio e informes formales.</p>
+<div class="hero-links">
+<a class="primary" href="writeups/htb/forest.html">Leer el informe de Forest</a>
+<a href="mailto:hectorvallveg@gmail.com">Escribirme</a>
+<a href="https://github.com/Hector423" target="_blank" rel="noopener">GitHub</a>
+<a href="https://www.linkedin.com/in/hector-vallve-gomez/" target="_blank" rel="noopener">LinkedIn</a>
+<a href="https://app.hackthebox.com/users/1756507" target="_blank" rel="noopener">Hack The Box</a>
+</div></section>
 
-<header class="site-nav">
-  <div class="nav-inner">
-    <div class="nav-id">
-      <span class="dot"></span>
-      <span class="name">Héctor Vallvé</span>
-    </div>
-    <nav class="links">
-      <a href="#sobre-mi">Sobre mí</a>
-      <a href="#certificaciones">Certificaciones</a>
-      <a href="#proyectos">Proyectos</a>
-      <a href="#writeups">Writeups</a>
-      <a href="#labs">Labs</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
-  </div>
-</header>
+<section id="writeups">
+<div class="section-head"><h2>Writeups</h2><a class="section-link" href="writeups/index.html">Ver todos</a></div>
+<div class="projects">
+<a class="card wide" href="writeups/htb/forest.html"><span class="tag">Active Directory · MITRE ATT&amp;CK</span><h3>Forest: compromiso completo de Active Directory</h3><p>Mi pieza principal: cadena AD completa documentada como informe profesional, con impacto, mapeo MITRE ATT&amp;CK y mitigaciones.</p></a>
+<a class="card" href="writeups/htb/administrator.html"><span class="tag">Active Directory · ACLs · DCSync</span><h3>Administrator</h3><p>Cadena de ACLs, bóveda de contraseñas, Kerberoasting dirigido y DCSync, con capturas y mitigaciones.</p></a>
+<a class="card" href="writeups/htb/soccer.html"><span class="tag">Linux · RCE · SQLi</span><h3>Soccer</h3><p>RCE e inyección SQL documentados como informe formal, con capturas y mitigaciones.</p></a>
+<a class="card" href="writeups/dockerlabs/mirame.html"><span class="tag">DockerLabs · SQLi · GTFOBins</span><h3>Mirame</h3><p>Inyección SQL con sqlmap, esteganografía con stegseek y escalada vía GTFOBins.</p></a>
+</div></section>
 
-<main class="wrap">
+<section id="labs">
+<div class="section-head"><h2>Labs</h2><a class="section-link" href="labs/index.html">Ver todos</a></div>
+<div class="projects">
+<a class="card wide" href="labs/idor-bola.html"><span class="tag">Burp Suite · OWASP API1:2023</span><h3>IDOR/BOLA: laboratorio web propio</h3><p>Lectura de facturas ajenas cambiando el identificador del objeto, documentada con Burp Suite: impacto, causa raíz y mitigación.</p></a>
+</div></section>
 
-  <section class="hero" id="top">
-    <div class="eyebrow mono">
-      <img class="cert-badge" src="assets/img/ejpt-badge.png" alt="Insignia eJPT — eLearnSecurity Junior Penetration Tester" width="43" height="56">
-      <span>eJPT certified · PNPT en preparación</span>
-    </div>
-    <h1>Héctor Vallvé</h1>
-    <p class="role">Administrador de sistemas (<strong>ASIX y DAM</strong>) especializado en <strong>pentesting</strong>: Active Directory, web/API y scripting. eJPT completado y PNPT en preparación, construyendo hacia red team con laboratorio propio e informes formales.</p>
-    <div class="hero-links">
-      <a class="primary" href="mailto:hectorvallveg@gmail.com">Escribirme</a>
-      <a href="https://github.com/Hector423" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/hector-vallve-gomez/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://app.hackthebox.com/users/1756507" target="_blank" rel="noopener">Hack The Box</a>
-    </div>
-  </section>
+<section id="proyectos">
+<div class="section-head"><h2>Proyectos</h2></div>
+<div class="projects">
+<div class="card"><span class="tag">Python · concurrencia · tests</span><h3>portScanner</h3><p>Herramienta propia en Python: escáner TCP con concurrencia por hilos, banner grabbing, salida JSON y tests automatizados.</p><div class="card-links"><a href="https://github.com/Hector423/portScanner" target="_blank" rel="noopener">Ver en GitHub</a></div></div>
+<div class="card"><span class="tag">QEMU/KVM · SMB relay · Kerberoasting</span><h3>Laboratorio Active Directory propio</h3><p>Dominio AD desplegado con QEMU/KVM para practicar LLMNR/NBT-NS poisoning, SMB relay, Pass-the-Hash y Kerberoasting en un entorno controlado.</p></div>
+<div class="card"><span class="tag">Raspberry Pi · scraping · cron</span><h3>Cert Tracker</h3><p>Script que rastrea ofertas de empleo en ciberseguridad mediante scraping web y analiza qué certificaciones se piden con más frecuencia. Corre de forma automatizada en una Raspberry Pi.</p></div>
+<div class="card"><span class="tag">Docker · PortSwigger · homelab</span><h3>Homelab de entornos inseguros</h3><p>Servidor propio para desplegar de forma aislada y controlada entornos deliberadamente vulnerables, máquinas de DockerLabs, labs de PortSwigger y otros retos propios, sin depender de infraestructura de terceros.</p></div>
+</div></section>
 
-  <section id="sobre-mi" class="about">
-    <div class="section-head">
-      <span class="idx mono">01</span>
-      <h2>Sobre mí</h2>
-    </div>
-    <p>Vengo de una base técnica en <strong>ASIX y DAM</strong> y experiencia profesional en sistemas, QA y soporte, que me dio los fundamentos de Windows/Linux, redes y desarrollo antes de especializarme en seguridad ofensiva. Ya tengo el <strong>eJPT</strong> y estoy preparando el <strong>PNPT</strong>.</p>
-    <p>Documento cada ejercicio importante como <strong>informe formal</strong>, con cadena de ataque, mapeo MITRE ATT&amp;CK y mitigaciones. Mantengo un <strong>laboratorio Active Directory y un homelab propios</strong> para practicar en entornos controlados, y combino máquinas de <strong>Hack The Box</strong> con labs web de <strong>PortSwigger</strong>.</p>
-  </section>
+<section id="certificaciones">
+<div class="section-head"><h2>Ruta de certificación</h2></div>
+<div class="timeline">
+<div class="tl-item done"><div class="tl-status">Completado</div><div class="tl-body"><h3>eJPT, eLearnSecurity Junior Penetration Tester</h3><p>Punto de partida en pentesting práctico: reconocimiento, explotación básica y evaluación de vulnerabilidades.</p></div></div>
+<div class="tl-item"><div class="tl-status">En curso</div><div class="tl-body"><h3>PNPT, Practical Network Penetration Tester (TCM Security)</h3><p>En preparación activa: pentest externo e interno completo, Active Directory, pivoting, informe profesional y presentación de resultados.</p></div></div>
+</div></section>
 
-  <section id="certificaciones">
-    <div class="section-head">
-      <span class="idx mono">02</span>
-      <h2>Ruta de certificación</h2>
-    </div>
-    <div class="timeline">
-      <div class="tl-item done">
-        <div class="tl-status">completado</div>
-        <div class="tl-line"><div class="node"></div><div class="stem"></div></div>
-        <div class="tl-body">
-          <h3>eJPT — eLearnSecurity Junior Penetration Tester</h3>
-          <p>Punto de partida en pentesting práctico: reconocimiento, explotación básica y evaluación de vulnerabilidades.</p>
-        </div>
-      </div>
-      <div class="tl-item">
-        <div class="tl-status">en curso</div>
-        <div class="tl-line"><div class="node"></div></div>
-        <div class="tl-body">
-          <h3>PNPT — Practical Network Penetration Tester (TCM Security)</h3>
-          <p>En preparación activa: pentest externo e interno completo, Active Directory, pivoting, informe profesional y presentación de resultados.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+<section id="sobre-mi" class="about">
+<div class="section-head"><h2>Sobre mí</h2></div>
+<p>Vengo de una base técnica en <strong>ASIX y DAM</strong> y experiencia profesional en sistemas, QA y soporte, que me dio los fundamentos de Windows/Linux, redes y desarrollo antes de especializarme en seguridad ofensiva. Ya tengo el <strong>eJPT</strong> y estoy preparando el <strong>PNPT</strong>.</p>
+<p>Documento cada ejercicio importante como <strong>informe formal</strong>, con cadena de ataque, mapeo MITRE ATT&amp;CK y mitigaciones. Mantengo un <strong>laboratorio Active Directory y un homelab propios</strong> para practicar en entornos controlados, y combino máquinas de <strong>Hack The Box</strong> con labs web de <strong>PortSwigger</strong>.</p>
+</section>
 
-  <section id="proyectos">
-    <div class="section-head">
-      <span class="idx mono">03</span>
-      <h2>Proyectos</h2>
-    </div>
-    <div class="projects">
-      <div class="card wide">
-        <span class="tag">active directory · bloodhound · mitre att&amp;ck · informe formal</span>
-        <h3>HTB Forest — compromiso completo de Active Directory</h3>
-        <p>Informe formal de una cadena AD completa: sesión nula y enumeración RPC, AS-REP Roasting, análisis con BloodHound, abuso de ACL hasta DCSync y Pass-the-Hash, con mapeo MITRE ATT&amp;CK y mitigaciones por hallazgo.</p>
-        <div class="card-links">
-          <a href="writeups/htb/forest.html">Leer el informe ↗</a>
-        </div>
-      </div>
-      <div class="card">
-        <span class="tag">python · concurrencia · json · tests</span>
-        <h3>portScanner</h3>
-        <p>Herramienta propia en Python: escáner TCP con concurrencia por hilos, banner grabbing, salida JSON y tests automatizados.</p>
-        <div class="card-links">
-          <a href="https://github.com/Hector423/portScanner" target="_blank" rel="noopener">Ver en GitHub ↗</a>
-        </div>
-      </div>
-      <div class="card">
-        <span class="tag">qemu/kvm · responder · smb relay · kerberoasting</span>
-        <h3>Laboratorio Active Directory propio</h3>
-        <p>Dominio AD desplegado con QEMU/KVM para practicar LLMNR/NBT-NS poisoning, SMB relay, Pass-the-Hash y Kerberoasting en un entorno controlado.</p>
-      </div>
-      <div class="card">
-        <span class="tag">raspberry pi · scraping · cron</span>
-        <h3>Cert Tracker</h3>
-        <p>Script que rastrea ofertas de empleo en ciberseguridad mediante scraping web y analiza qué certificaciones se piden con más frecuencia. Corre de forma automatizada en una Raspberry Pi.</p>
-      </div>
-      <div class="card">
-        <span class="tag">homelab · docker · portswigger</span>
-        <h3>Homelab de entornos inseguros</h3>
-        <p>Servidor propio para desplegar de forma aislada y controlada entornos deliberadamente vulnerables — máquinas de DockerLabs, labs de PortSwigger y otros retos propios — sin depender de infraestructura de terceros.</p>
-      </div>
-      <div class="card wide">
-        <span class="tag">hack the box</span>
-        <h3>Perfil en Hack The Box</h3>
-        <p>Máquinas resueltas como parte de la preparación del PNPT y de la práctica continua de pentesting. El detalle de progreso y rango está en el perfil enlazado.</p>
-        <div class="card-links">
-          <a href="https://app.hackthebox.com/users/1756507" target="_blank" rel="noopener">Ver perfil de HTB ↗</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="writeups">
-    <div class="section-head">
-      <span class="idx mono">04</span>
-      <h2>Writeups</h2>
-      <a class="section-link mono" href="writeups/index.html">ver todos ↗</a>
-    </div>
-    <div class="projects">
-      <a class="card writeup-card wide" href="writeups/htb/forest.html">
-        <span class="tag">informe formal · active directory · dcsync · mitre att&amp;ck</span>
-        <h3>Forest — compromiso completo de Active Directory</h3>
-        <p>Mi pieza principal: cadena AD completa documentada como informe profesional, con impacto, mapeo MITRE ATT&amp;CK y mitigaciones.</p>
-      </a>
-      <a class="card writeup-card" href="writeups/dockerlabs/mirame.html">
-        <span class="tag">diario de aprendizaje · sqlmap · esteganografía</span>
-        <h3>Mirame</h3>
-        <p>Inyección SQL con sqlmap, esteganografía con stegseek y escalada vía GTFOBins.</p>
-      </a>
-      <a class="card writeup-card" href="writeups/index.html">
-        <span class="tag">diario de aprendizaje · dockerlabs</span>
-        <h3>Ver todos los writeups</h3>
-        <p>Máquinas de DockerLabs y Hack The Box documentadas como diario de práctica.</p>
-      </a>
-    </div>
-  </section>
-
-  <section id="labs">
-    <div class="section-head">
-      <span class="idx mono">05</span>
-      <h2>Labs</h2>
-      <a class="section-link mono" href="labs/index.html">ver todos ↗</a>
-    </div>
-    <div class="projects">
-      <a class="card writeup-card wide" href="labs/idor-bola.html">
-        <span class="tag">web/api · burp suite · owasp api1:2023</span>
-        <h3>IDOR/BOLA — laboratorio web propio</h3>
-        <p>Lectura de facturas ajenas cambiando el identificador del objeto, documentada con Burp Suite: impacto, causa raíz y mitigación.</p>
-      </a>
-    </div>
-  </section>
-
-  <footer id="contacto">
-    <div class="section-head">
-      <span class="idx mono">06</span>
-      <h2>Hablemos</h2>
-    </div>
-    <div class="foot-row">
-      <p>Disponible para oportunidades como pentester junior y en seguridad ofensiva.<br>hectorvallveg@gmail.com</p>
-      <div class="foot-links">
-        <a href="mailto:hectorvallveg@gmail.com">Email</a>
-        <a href="https://github.com/Hector423" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/hector-vallve-gomez/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://app.hackthebox.com/users/1756507" target="_blank" rel="noopener">Hack The Box</a>
-      </div>
-    </div>
-    <div class="copyright">© 2026 Héctor Vallvé</div>
-  </footer>
-
+<footer id="contacto">
+<div class="section-head"><h2>Hablemos</h2></div>
+<div class="foot-row"><p>Disponible para oportunidades como pentester junior y en seguridad ofensiva.<br>hectorvallveg@gmail.com</p>
+<div class="foot-links"><a href="mailto:hectorvallveg@gmail.com">Email</a><a href="https://github.com/Hector423" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/hector-vallve-gomez/" target="_blank" rel="noopener">LinkedIn</a><a href="https://app.hackthebox.com/users/1756507" target="_blank" rel="noopener">Hack The Box</a></div></div>
+<div class="copyright">© 2026 Héctor Vallvé</div>
+</footer>
 </main>
-
 </body>
 </html>

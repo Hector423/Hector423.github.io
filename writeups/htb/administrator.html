@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrator — Writeup | Héctor Vallvé</title>
+<meta name="description" content="Writeup de la máquina Administrator (Hack The Box): abuso de ACLs con BloodHound, bóveda Password Safe, Kerberoasting dirigido y DCSync.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/writeup.css">
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-id" href="../../index.html" style="text-decoration:none;">
+      <span class="dot"></span>
+      <span class="name">Héctor Vallvé</span>
+    </a>
+    <nav class="links">
+      <a href="../../index.html#sobre-mi">Sobre mí</a>
+      <a href="../../index.html#certificaciones">Certificaciones</a>
+      <a href="../../index.html#proyectos">Proyectos</a>
+      <a href="../index.html">Writeups</a>
+      <a href="../../labs/index.html">Labs</a>
+      <a href="../../index.html#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap writeup-main">
+  <a class="back-link mono" href="../index.html">&larr; Todos los writeups</a>
+
+  <div class="writeup-head">
+    <span class="tag mono">media · hackthebox · windows · active directory</span>
+    <h1>Administrator</h1>
+  </div>
+
+  <article class="writeup-body">
+<h2>Resumen</h2>
+<p>Administrator es una máquina de Active Directory (controlador de dominio Windows Server 2022, dominio <code class="mono">administrator.htb</code>) que parte de un escenario de compromiso asumido: se proporcionan las credenciales de una usuaria con pocos privilegios, Olivia, y todo el camino hasta el compromiso completo del dominio se apoya en permisos mal asignados. La cadena combina abuso de ACLs de Active Directory (un <strong>GenericAll</strong> y un <strong>ForceChangePassword</strong> entre usuarios normales), un recurso FTP accesible solo para un grupo concreto, una bóveda de contraseñas con contraseña maestra débil y, al final, un <strong>GenericWrite</strong> sobre Ethan que permite un Kerberoasting dirigido para obtener su contraseña y hacer un <strong>DCSync</strong>.</p>
+
+<h2>1. Reconocimiento y enumeración autenticada</h2>
+<p>Empecé con un escaneo completo de puertos y después lancé un escaneo de versiones sobre los abiertos:</p>
+<pre class="code-block mono"><code>nmap -p- --open -sS --min-rate 5000 &lt;ip&gt; -oX scan/first_scan.xml
+nmap -p $(cat ports_format.txt) -sV &lt;ip&gt; -oN scan/second_scan.txt</code></pre>
+<p>El resultado es el retrato típico de un controlador de dominio: FTP (21), DNS (53), Kerberos (88), RPC (135), NetBIOS (139), LDAP (389/636), SMB (445), kpasswd (464), catálogo global (3268/3269), WinRM (5985 y 47001) y ADWS (9389). El escaneo de versiones me confirmó LDAP de Active Directory con dominio <code class="mono">administrator.htb</code> y host <code class="mono">DC</code>, Windows Server. Dos puertos me importaban para la cadena: el 21, porque ahí aparecería la bóveda, y el 5985, porque WinRM sería mi puerta de entrada como Emily.</p>
+<p>La enumeración SMB inicial solo me mostró recursos por defecto, y probé el AS-REP Roasting, que me devolvió <code class="mono">KDC_ERR_CLIENT_REVOKED</code>, sin hashes: por esa vía no había acceso inicial que ganar, porque el acceso ya venía dado con Olivia.</p>
+<p>Con las credenciales iniciales de Olivia, enumeré LDAP de forma autenticada (<code class="mono">nxc ldap --users / --groups / --password-not-required</code>, <code class="mono">nxc smb --pass-pol</code>) y obtuve el mapa completo del dominio:</p>
+<ul>
+<li><strong>10 usuarios:</strong> Administrator, Guest, krbtgt, olivia, michael, benjamin, emily, ethan, alexander, emma. Sin cuentas de servicio obvias por nombre.</li>
+<li><strong>Grupos destacados:</strong> Remote Management Users (3 miembros) y Share Moderators (1 miembro: Benjamin).</li>
+<li><strong>Política de contraseñas débil:</strong> mínimo 7 caracteres, complejidad desactivada y sin umbral de bloqueo de cuenta.</li>
+</ul>
+<p><strong>Datos que obtuve:</strong> dominio <code class="mono">administrator.htb</code>, 10 usuarios, dos grupos relevantes (Remote Management Users y Share Moderators) y una política de contraseñas que abarata cualquier ataque basado en contraseñas en el dominio.</p>
+<div class="callout"><div class="callout-title mono">Nota</div><div class="callout-body">Que no haya umbral de bloqueo importa más de lo que parece: sin bloqueo por intentos fallidos, probar contraseñas contra cuentas del dominio no tiene el coste habitual de dejar cuentas bloqueadas y visibles.</div></div>
+
+<h2>2. BloodHound y la cadena de ACLs</h2>
+<p>Recogí los datos de AD con <code class="mono">bloodhound-python</code> como Olivia:</p>
+<pre class="code-block mono"><code>bloodhound-python -u 'Olivia' -p '...' -d administrator.htb -c All -ns &lt;ip&gt;</code></pre>
+<p>Al cargar los datos en BloodHound CE identifiqué la ruta de ataque:</p>
+<pre class="code-block mono"><code>Olivia (Remote Management Users, Domain Users)
+  -- GenericAll --&gt; Michael
+  -- ForceChangePassword --&gt; Benjamin
+  -- MemberOf --&gt; Share Moderators (único miembro)</code></pre>
+<figure class="shot"><img src="img/administrator/01-bloodhound-ruta-olivia-benjamin.svg" alt="Grafo de BloodHound: Olivia, GenericAll sobre Michael, ForceChangePassword sobre Benjamin y Share Moderators" loading="lazy"></figure>
+<div class="callout"><div class="callout-title mono">¿Por qué es relevante esta cadena?</div><div class="callout-body"><code class="mono">GenericAll</code> sobre un usuario permite, entre otras cosas, restablecer su contraseña, y <code class="mono">ForceChangePassword</code> permite exactamente eso sobre el siguiente. Entre cuentas normales, esos dos permisos convierten cualquier cuenta comprometida en un trampolín hacia la siguiente, sin explotar ningún servicio.</div></div>
+<p>Desde Olivia no veía ninguna ruta de AD más allá de Benjamin. El valor de Share Moderators no estaba en una ACL, sino en lo que el grupo permitía fuera de BloodHound. Esa fue para mí la pista clave de la máquina.</p>
+<figure class="shot"><img src="img/administrator/02-bloodhound-share-moderators.svg" alt="Grafo de BloodHound de Share Moderators" loading="lazy"></figure>
+
+<h2>3. Olivia → Michael → Benjamin y el recurso FTP</h2>
+<p>Con la ruta clara, ejecuté la cadena tal cual la dibuja el grafo: restablecí la contraseña de Michael aprovechando el <code class="mono">GenericAll</code> de Olivia —elegí eso frente a un Kerberoasting dirigido sobre Michael—, verifiqué que podía autenticarme como Michael, restablecí la contraseña de Benjamin con el <code class="mono">ForceChangePassword</code> y verifiqué también el acceso como Benjamin.</p>
+<figure class="shot"><img src="img/administrator/03-bloodhound-genericall-michael.svg" alt="BloodHound: GenericAll de Olivia sobre Michael" loading="lazy"></figure><figure class="shot"><img src="img/administrator/04-rpcclient-michael.svg" alt="rpcclient como Michael enumerando usuarios del dominio" loading="lazy"></figure><figure class="shot"><img src="img/administrator/05-bloodhound-forcechangepassword-benjamin.svg" alt="BloodHound: ForceChangePassword de Michael sobre Benjamin" loading="lazy"></figure><figure class="shot"><img src="img/administrator/06-rpcclient-benjamin.svg" alt="rpcclient como Benjamin enumerando usuarios del dominio" loading="lazy"></figure>
+<p>Comprobé que Benjamin veía los mismos shares SMB que Olivia, sin escritura, y que no está en Remote Management Users (solo Domain Users y Share Moderators). Pero sí podía entrar por <strong>FTP (puerto 21)</strong>, y ahí encontré <code class="mono">Backup.psafe3</code> (952 bytes), una bóveda de Password Safe.</p>
+<figure class="shot"><img src="img/administrator/07-ftp-backup-psafe3.svg" alt="Sesión FTP como Benjamin con Backup.psafe3 (IP redactada)" loading="lazy"></figure>
+<div class="callout"><div class="callout-title mono">¿Por qué es relevante Share Moderators?</div><div class="callout-body">En el grafo de BloodHound el grupo no lleva a ningún objeto privilegiado, así que es fácil descartarlo. Su valor estaba fuera del grafo: era la llave de un servicio, el FTP, donde alguien había dejado una bóveda de contraseñas.</div></div>
+
+<h2>4. La bóveda de Password Safe</h2>
+<p>Extraje el hash de la bóveda con <code class="mono">psafe2john</code>. Antes de ir al diccionario grande, escribí un script Python sobre la marcha y lo probé —palabras base de un fichero con variaciones de sufijo, capitalización y acumulación de dígitos— que generó 8.475 candidatas sin acierto. El diccionario grande sí rompió la contraseña maestra:</p>
+<pre class="code-block mono"><code>john --wordlist=~/SecLists/Passwords/Leaked-Databases/rockyou.txt hash.txt</code></pre>
+<p>Al abrir la bóveda encontré entradas para <strong>Alexander, Emily y Emma</strong>.</p>
+<figure class="shot"><img src="img/administrator/08-password-safe.svg" alt="Password Safe abriendo Backup.psafe3" loading="lazy"></figure><figure class="shot"><img src="img/administrator/09-boveda-entradas.svg" alt="Entradas de la bóveda: Alexander, Emily y Emma" loading="lazy"></figure>
+<p>BloodHound me dio el contexto para elegir entre las tres cuentas: Emily tiene <code class="mono">GenericWrite</code> sobre Ethan, y Emily y Emma están en Remote Management Users; Alexander solo está en Domain Users. La cuenta que me interesaba era Emily.</p>
+<figure class="shot"><img src="img/administrator/10-bloodhound-emily-ethan.svg" alt="Grafo de BloodHound: Emily, GenericWrite sobre Ethan y Remote Management Users" loading="lazy"></figure>
+
+<h2>5. Acceso por WinRM como Emily</h2>
+<p>Con las credenciales de Emily entré por WinRM y obtuve la flag de usuario. Su <code class="mono">whoami /all</code> no me mostró privilegios de suplantación ni grupos especiales más allá de Remote Management Users/Users, pero sí <code class="mono">SeMachineAccountPrivilege</code>: cualquier usuario del dominio podía crear una cuenta de equipo, por la cuota por defecto de 10.</p>
+<figure class="shot"><img src="img/administrator/11-evil-winrm-emily.svg" alt="Evil-WinRM como Emily (IP y contraseña redactadas)" loading="lazy"></figure>
+
+<h2>6. Escalada a compromiso del dominio — Kerberoasting dirigido y DCSync (MITRE T1558.003 / T1003.006)</h2>
+<p>Mi primer intento de escalada fue RBCD. La combinación de <code class="mono">SeMachineAccountPrivilege</code> con el <code class="mono">GenericWrite</code> de Emily sobre Ethan parecía habilitarlo: creé una cuenta de equipo propia (<code class="mono">EQUIPOTEST$</code>, con <code class="mono">impacket-addcomputer</code> como Emily) y escribí la delegación restringida basada en recursos sobre Ethan. La escritura quedó verificada por la salida de la herramienta, pero fue un callejón sin salida: por ahí no llegué a ninguna parte, así que abandoné esa vía.</p>
+<p>La ruta buena era otra cara del mismo <code class="mono">GenericWrite</code>, y fui directo: lancé un Kerberoasting dirigido sobre Ethan con <code class="mono">targetedKerberoast.py</code>, autenticado como Emily:</p>
+<figure class="shot"><img src="img/administrator/12-bloodhound-genericwrite-ethan.svg" alt="BloodHound: GenericWrite de Emily sobre Ethan y Kerberoasting dirigido" loading="lazy"></figure>
+<pre class="code-block mono"><code>python3 targetedKerberoast.py --dc-ip '&lt;ip&gt;' -v -d 'administrator.htb' -u 'emily' -p '...'</code></pre>
+<p>El hash que obtuve lo rompí con John y rockyou:</p>
+<pre class="code-block mono"><code>john --wordlist=~/SecLists/Passwords/Leaked-Databases/rockyou.txt hash.txt</code></pre>
+<p>Con la contraseña de Ethan, y aprovechando que sus permisos permitían replicación, hice DCSync y volqué los hashes del dominio:</p>
+<figure class="shot"><img src="img/administrator/13-bloodhound-dcsync-ethan.svg" alt="BloodHound: permisos de replicación de Ethan sobre el dominio" loading="lazy"></figure>
+<pre class="code-block mono"><code>impacket-secretsdump -just-dc -outputfile administrator_hashes administrator.htb/ethan:'...'@&lt;ip&gt;</code></pre>
+<p>Con el hash de Administrator entré por Evil-WinRM y obtuve la flag de root. Control total del dominio.</p>
+<figure class="shot"><img src="img/administrator/14-root-desktop.svg" alt="Escritorio de Administrator con root.txt" loading="lazy"></figure>
+
+<h2>Cadena de ataque (MITRE ATT&amp;CK)</h2>
+<p><strong>Enumeración autenticada</strong> — LDAP con credenciales iniciales (T1087.002)<br>
+<strong>Movimiento lateral</strong> — Abuso de ACLs: GenericAll y ForceChangePassword entre usuarios (T1098)<br>
+<strong>Acceso a credenciales</strong> — Bóveda Password Safe en FTP, hash roto con diccionario (T1552.001)<br>
+<strong>Acceso inicial a la máquina</strong> — WinRM como Emily (T1021.006)<br>
+<strong>Escalada de privilegios</strong> — Kerberoasting dirigido vía GenericWrite (T1558.003)<br>
+<strong>Compromiso del dominio</strong> — DCSync con los permisos de Ethan (T1003.006)</p>
+
+<h2>Mitigación</h2>
+<p><strong>Auditar las ACLs del dominio</strong> regularmente (p. ej. con BloodHound en modo defensivo) para detectar permisos como GenericAll, ForceChangePassword o GenericWrite entre cuentas normales, y aplicar el principio de mínimo privilegio.<br>
+<strong>Políticas de contraseñas robustas</strong>: longitud mínima mayor, complejidad o listas de contraseñas prohibidas, y umbral de bloqueo de cuenta.<br>
+<strong>No almacenar bóvedas de contraseñas en recursos compartidos</strong> (FTP o SMB): un solo fichero con contraseña maestra débil expone varias cuentas a la vez. Gestor corporativo con acceso auditado.<br>
+<strong>Poner ms-DS-MachineAccountQuota a 0</strong> para que un usuario normal no pueda crear cuentas de equipo, el ingrediente que hace viable RBCD junto a un GenericWrite.<br>
+<strong>Restringir Remote Management Users en controladores de dominio</strong> a personal de administración; WinRM en un DC no debería estar al alcance de usuarios normales.</p>
+
+<h2>Qué aprendí</h2>
+<p>En esta máquina, mejoré mi enumeración con AD, lo que me permitió obtener suficiente información sobre la infraestructura de AD de la máquina, aprendí también a realizar pequeños diccionarios personalizados para hacer fuerza bruta, y también aprendí a detectar un DCSync a partir de los permisos que tiene un usuario.</p>
+  </article>
+  <a class="back-link mono" href="../index.html">&larr; Todos los writeups</a>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <p>Disponible para oportunidades en pentesting y seguridad ofensiva.<br>hectorvallveg@gmail.com</p>
+      <div class="foot-links">
+        <a href="mailto:hectorvallveg@gmail.com">Email</a>
+        <a href="https://github.com/Hector423" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/hector-vallve-gomez/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://app.hackthebox.com/users/1756507" target="_blank" rel="noopener">Hack The Box</a>
+      </div>
+    </div>
+    <div class="copyright mono">© 2026 Héctor Vallvé</div>
+  </div>
+</footer>
+
+</body>
+</html>
